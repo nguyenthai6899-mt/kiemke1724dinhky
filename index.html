@@ -735,11 +735,3 @@ $('prt').addEventListener('click',function(){try{window.print()}catch(e){$('cmsg
 </script>
 </body>
 </html>
-```[cite: 1]
-
-### Lưu ý khi đưa lên trang web:
-* **Nếu bạn làm một trang HTML độc lập:** Chỉ cần lưu đoạn mã trên thành tệp `.html` (ví dụ `in_QR.html`) và mở trên trình duyệt[cite: 1].
-* **Nếu bạn nhúng vào một trang web / CMS có sẵn (như WordPress, Blogger, trình nhúng HTML):** Hãy dán toàn bộ mã vào khối **Custom HTML**; nếu trang web của bạn đã có khung `<head>` và `<body>` sẵn, chỉ cần lấy phần bên trong `<main>...</main>` cùng các thẻ `<script>...</script>` (tránh lồng trùng thẻ `<html>` hoặc `<body>`)[cite: 1].
-* **Kết nối mạng:** Trang có gọi 3 thư viện ngoài qua CDN (`xlsx`, `jspdf`, `qrcode-generator`) để đọc Excel/CSV, tạo QR và xuất PDF nên cần có internet để tải thư viện[cite: 1].
-
-Bạn đang dán đoạn mã này vào nền tảng hay trình tạo web nào để mình hướng dẫn thêm nếu gặp lỗi hiển thị?
