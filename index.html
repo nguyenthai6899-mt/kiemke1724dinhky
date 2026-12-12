@@ -57,7 +57,9 @@ body.tq #result{display:none!important}
 @page qr{size:A4 portrait;margin:0}
 .fl input[list]::-webkit-calendar-picker-indicator{opacity:1;display:block;cursor:pointer}
 .fl select,.fl input{width:100%;min-width:100px;padding:4px 6px;font-size:13px;margin-top:4px;font-weight:400}
-@media print{@page{size:A4 portrait;margin:12mm}.fl{display:none!important}.ec,.sb{display:none!important}.tabs,#qrtab,#mtab{display:none!important}body.pq main>*:not(#qrtab):not(#mtab){display:none!important}body.pq.tq #qrtab,body.pq.tm #mtab{display:block!important}body.pq main{max-width:none;padding:0}body.pq .qctl,body.pq .mctl{display:none!important}body.pq #qrpages,body.pq #mpages{max-height:none;overflow:visible;background:#fff}body.pq .qpage{box-shadow:none;margin:0}html,body{background:#fff!important;color:#000!important;padding:0!important}main{max-width:none;padding:0}.sub,.stats,.card:not(#result),.bar,#q,#cmsg{display:none!important}#result{border:0;padding:0;background:#fff!important}.stat{background:#fff!important;border:1px solid #999}.stat span{color:#333}.tw{max-height:none!important;overflow:visible!important;margin-top:8px}table{min-width:0!important;font-size:11px;color:#000}thead{display:table-header-group}tr{page-break-inside:avoid;break-inside:avoid}th{position:static!important;background:#eee!important;color:#000!important}table{border-collapse:collapse!important}th,td{border:1px solid #555!important;padding:4px 5px}}
+.sp,.spf,tr.tot{display:none}
+@page stat{size:A4 portrait;margin:0}
+@media print{h1,main>p,#setup{display:none!important}#result{page:stat}.sp,.spf{display:table-row-group}tr.sp{display:table-row}.spf{display:table-footer-group}.sp td,.spf td{height:12mm;padding:0!important;border:0!important}tr.tot{display:table-row}tr.tot td{font-weight:700;font-size:13px;background:#eee!important;border-top:2px solid #000!important}tr.tot td.lb{text-align:center;letter-spacing:.5px}.fl{display:none!important}.ec,.sb{display:none!important}.tabs,#qrtab,#mtab{display:none!important}body.pq main>*:not(#qrtab):not(#mtab){display:none!important}body.pq.tq #qrtab,body.pq.tm #mtab{display:block!important}body.pq main{max-width:none;padding:0}body.pq .qctl,body.pq .mctl{display:none!important}body.pq #qrpages,body.pq #mpages{max-height:none;overflow:visible;background:#fff}body.pq .qpage{box-shadow:none;margin:0}html,body{background:#fff!important;color:#000!important;padding:0!important}main{max-width:none;padding:0}.sub,.stats,.card:not(#result),.bar,#q,#cmsg{display:none!important}#result{border:0;padding:0 12mm;background:#fff!important}.stat{background:#fff!important;border:1px solid #999}.stat span{color:#333}.tw{max-height:none!important;overflow:visible!important;margin-top:8px}table{min-width:0!important;font-size:11px;color:#000}thead{display:table-header-group}tr{page-break-inside:avoid;break-inside:avoid}th{position:static!important;background:#eee!important;color:#000!important}table{border-collapse:collapse!important}th,td{border:1px solid #555!important;padding:4px 5px}}
 .stats{flex-wrap:wrap}
 .stat{min-width:140px}
 .stat.wide{flex:2 1 260px}
@@ -116,9 +118,9 @@ body.tq #result{display:none!important}
     <button class="ghost" id="sort">Sắp xếp: Nhóm hàng A–Z</button>
   </div>
   <div class="msg" id="cmsg"></div>
-  <div class="tw"><table><thead><tr>
+  <div class="tw"><table><thead><tr class="sp"><td colspan="6"></td></tr><tr>
     <th><div>Nhóm hàng <button class="sb" data-k="grp" type="button">↕</button></div><div class="fl" id="f_grp"></div></th><th><div>Mã sản phẩm</div><div class="fl" id="f_code"></div></th><th><div>Tên sản phẩm</div><div class="fl" id="f_name"></div></th><th><div>IMEI</div><div class="fl" id="f_imei"></div></th><th><div>Trạng thái sản phẩm <button class="sb" data-k="st" type="button">↕</button></div><div class="fl" id="f_st"></div></th><th class="n"><div>Số lượng <button class="sb" data-k="qty" type="button">↕</button></div><div class="fl" id="f_qty"></div></th>
-  </tr></thead><tbody id="tb"></tbody></table></div>
+  </tr></thead><tbody id="tb"></tbody><tfoot class="spf"><tr><td colspan="6"></td></tr></tfoot></table></div>
 </div>
 <div id="qrtab">
   <div class="qbox qctl">
@@ -603,6 +605,13 @@ function render(){
     var b=document.createElement('td');b.textContent=fmt(r.qty);b.className='n';tr.appendChild(b);
     tb.appendChild(tr);
   });
+  if(vis.length){
+    var vc2=['grp','code','name','imei','st'].filter(function(k){return !EC[k]}).length;
+    var tt=document.createElement('tr');tt.className='tot';
+    var l=document.createElement('td');l.className='lb';l.colSpan=Math.max(vc2,1);l.textContent='TỔNG CỘNG';tt.appendChild(l);
+    var q=document.createElement('td');q.className='n';q.textContent=fmt(vt);tt.appendChild(q);
+    tb.appendChild(tt);
+  }
 }
 $('file').addEventListener('change',function(e){handle(e.target.files[0])});
 var d=$('drop');
@@ -726,3 +735,11 @@ $('prt').addEventListener('click',function(){try{window.print()}catch(e){$('cmsg
 </script>
 </body>
 </html>
+```[cite: 1]
+
+### Lưu ý khi đưa lên trang web:
+* **Nếu bạn làm một trang HTML độc lập:** Chỉ cần lưu đoạn mã trên thành tệp `.html` (ví dụ `in_QR.html`) và mở trên trình duyệt[cite: 1].
+* **Nếu bạn nhúng vào một trang web / CMS có sẵn (như WordPress, Blogger, trình nhúng HTML):** Hãy dán toàn bộ mã vào khối **Custom HTML**; nếu trang web của bạn đã có khung `<head>` và `<body>` sẵn, chỉ cần lấy phần bên trong `<main>...</main>` cùng các thẻ `<script>...</script>` (tránh lồng trùng thẻ `<html>` hoặc `<body>`)[cite: 1].
+* **Kết nối mạng:** Trang có gọi 3 thư viện ngoài qua CDN (`xlsx`, `jspdf`, `qrcode-generator`) để đọc Excel/CSV, tạo QR và xuất PDF nên cần có internet để tải thư viện[cite: 1].
+
+Bạn đang dán đoạn mã này vào nền tảng hay trình tạo web nào để mình hướng dẫn thêm nếu gặp lỗi hiển thị?
