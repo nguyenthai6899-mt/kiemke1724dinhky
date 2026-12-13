@@ -54,6 +54,7 @@ body.tq #result{display:none!important}
 .ql svg{width:15.5mm;height:15.5mm;display:block;flex-shrink:0;margin-bottom:.3mm}
 .ql b{font-size:5.5pt;word-break:break-all;display:block}
 .ql span{font-size:5.5pt;display:block}
+.ql span.sl{font-size:9pt;font-weight:700;line-height:1.1}
 @page qr{size:A4 portrait;margin:0}
 .fl input[list]::-webkit-calendar-picker-indicator{opacity:1;display:block;cursor:pointer}
 .fl select,.fl input{width:100%;min-width:100px;padding:4px 6px;font-size:13px;margin-top:4px;font-weight:400}
@@ -130,8 +131,8 @@ body.tq #result{display:none!important}
       <div><label for="q_st">Trạng thái</label><select id="q_st"></select></div>
       <div><label for="q_type">Loại quét</label><select id="q_type"><option value="all">Tất cả</option><option value="imei">Chỉ sản phẩm có IMEI</option><option value="code">Chỉ sản phẩm không có IMEI (quét mã SP)</option></select></div>
     </div>
-    <div class="bar"><button id="qgen">Tạo bản in</button><button id="qpdf">Xuất PDF A4</button><button id="qprt" class="ghost">In trực tiếp</button></div>
-    <div class="msg" id="qmsg">Tải file Excel/CSV ở phía trên, chọn bộ lọc rồi bấm Tạo bản in. Mỗi trang A4 có 70 mã QR (7 cột x 10 hàng).</div>
+    <div class="bar"><button id="qsst" class="ghost" type="button">Trạng thái sản phẩm ▲</button><button id="qsqty" class="ghost" type="button">Số lượng ↕</button><button id="qprt" class="ghost">In trực tiếp</button></div>
+    <div class="msg" id="qmsg">Tải file Excel/CSV ở phía trên, chọn bộ lọc, bản in sẽ tự tạo. Mỗi trang A4 có 70 mã QR (7 cột x 10 hàng).</div>
   </div>
   <div id="qrpages"></div>
 </div>
@@ -313,6 +314,8 @@ function qrSt(st){
   var m=String(st).match(/^\s*\d+\s*[-–.:]\s*/);
   return (m?m[0].replace(/\s+$/,' '):'')+'TBBM';
 }
+var QS={k:'st',d:1};
+function qsLabel(){$('qsst').textContent='Trạng thái sản phẩm '+(QS.k==='st'?(QS.d>0?'▲':'▼'):'↕');$('qsqty').textContent='Số lượng '+(QS.k==='qty'?(QS.d>0?'▲':'▼'):'↕')}
 function qrItems(){
   var g=$('q_grp').value,s=$('q_st').value,t=$('q_type').value;
   return agg.filter(function(r){
@@ -321,7 +324,12 @@ function qrItems(){
     if(t==='imei'&&r.imei==='')return false;
     if(t==='code'&&r.imei!=='')return false;
     return (r.imei||r.code)!=='';
-  }).sort(function(x,y){return cmp(x.grp,y.grp)||cmp(x.code,y.code)||cmp(x.imei,y.imei)})
+  }).sort(function(x,y){
+    var base=cmp(x.grp,y.grp)||cmp(x.code,y.code)||cmp(x.imei,y.imei);
+    var sx=stInfo(x.st).rank-stInfo(y.st).rank||cmp(x.st,y.st);
+    if(QS.k==='qty')return QS.d*(x.qty-y.qty)||sx||base;
+    return QS.k==='st'?QS.d*sx||base:sx||base;
+  })
   .map(function(r){return{text:r.imei||r.code,st:qrSt(r.st),qty:r.qty}});
 }
 function qrMake(text){var q=qrcode(0,'M');q.addData(text);q.make();return q}
@@ -358,7 +366,7 @@ function qrGen(){
       for(var p=0;p<np;p++){
         h+='<div class="qpage">';
         items.slice(p*per,(p+1)*per).forEach(function(it){
-          h+='<div class="ql">'+qrSvg(it.text)+'<b>'+esc(it.text)+'</b><span>SL: '+fmt(it.qty)+'</span><span>'+esc(it.st)+'</span></div>';
+          h+='<div class="ql">'+qrSvg(it.text)+'<b>'+esc(it.text)+'</b><span class="sl">SL: '+fmt(it.qty)+'</span><span>'+esc(it.st)+'</span></div>';
         });
         h+='</div>';
       }
@@ -447,7 +455,7 @@ function qrHtml(items){
   for(var p=0;p<np;p++){
     h+='<div class="qpage">';
     items.slice(p*per,(p+1)*per).forEach(function(it){
-      h+='<div class="ql">'+qrSvg(it.text)+'<b>'+esc(it.text)+'</b><span>SL: '+fmt(it.qty)+'</span><span>'+esc(it.st)+'</span></div>';
+      h+='<div class="ql">'+qrSvg(it.text)+'<b>'+esc(it.text)+'</b><span class="sl">SL: '+fmt(it.qty)+'</span><span>'+esc(it.st)+'</span></div>';
     });
     h+='</div>';
   }
@@ -538,12 +546,15 @@ $('mprint').addEventListener('click',function(){
     }catch(x){m.textContent='Có lỗi khi tạo mã QR.'}
   },30);
 });
-$('qgen').addEventListener('click',qrGen);
+['st','qty'].forEach(function(k){$('qs'+k).addEventListener('click',function(){
+  if(QS.k===k)QS.d=-QS.d;else{QS.k=k;QS.d=1}
+  qsLabel();if(agg.length)qrGen();
+})});
+qsLabel();
 ['q_grp','q_st','q_type'].forEach(function(i){$(i).addEventListener('change',function(){if(agg.length)qrGen()})});
 updQInfo();
-$('qpdf').addEventListener('click',function(){qrPdf()});
 $('qprt').addEventListener('click',function(){
-  if(!document.querySelector('#qrpages .qpage')){$('qmsg').textContent='Hãy bấm Tạo bản in trước, rồi mới in.';return}
+  if(!document.querySelector('#qrpages .qpage')){$('qmsg').textContent='Chưa có bản in, hãy tải file Excel/CSV lên trước.';return}
   document.body.classList.add('pq');
   setTimeout(function(){try{window.print()}catch(e){$('qmsg').textContent='Hãy bấm Ctrl+P (máy Mac: Cmd+P) để in.'}document.body.classList.remove('pq')},100);
 });
